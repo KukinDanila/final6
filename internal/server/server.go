@@ -33,3 +33,13 @@ func New(logger *log.Logger) *Server {
 		HTTPServer: httpServer,
 	}
 }
+
+func (s *Server) Start() error {
+	s.logger.Printf("Starting server on %s", s.HTTPServer.Addr)
+	return s.HTTPServer.ListenAndServe()
+}
+
+func (s *Server) Stop() error {
+	s.logger.Println("Stopping server")
+	return s.HTTPServer.Close()
+}

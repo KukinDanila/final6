@@ -20,8 +20,12 @@ func Convert(data string) (string, error) {
 }
 
 func isMorse(s string) bool {
+	if s == "" {
+		return false
+	}
+
 	for _, ch := range s {
-		if ch != '.' && ch != '-' && ch != '/' && ch != ' ' && ch != '\n' && ch != '\r' {
+		if ch != '.' && ch != '-' && ch != '/' && ch != ' ' && ch != '\n' && ch != '\r' && ch != '\t' {
 			return false
 		}
 	}

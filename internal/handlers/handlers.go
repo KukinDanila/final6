@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"mime/multipart"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -26,11 +27,21 @@ func UploadHandler(logger *log.Logger) http.HandlerFunc {
 			return
 		}
 
-		file, header, err := r.FormFile("file")
-		if err != nil {
-			file, header, err = r.FormFile("upload")
+		var file multipart.File
+		var header *multipart.FileHeader
+		var err error
+
+		if r.MultipartForm != nil && len(r.MultipartForm.File) > 0 {
+			for _, files := range r.MultipartForm.File {
+				if len(files) > 0 {
+					header = files[0]
+					file, err = files[0].Open()
+					break
+				}
+			}
 		}
-		if err != nil {
+
+		if err != nil || file == nil {
 			logger.Printf("ошибка получения файла из формы: %v", err)
 			http.Error(w, "ошибка получения файла", http.StatusInternalServerError)
 			return
